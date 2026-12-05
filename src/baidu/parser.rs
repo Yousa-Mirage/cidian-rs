@@ -281,22 +281,24 @@ fn parse_regular_entries(
                 continue;
             }
 
-            let initial = INITIALS.get(usize::from(initial_index)).copied().ok_or(
-                Error::InvalidCodeComponent {
+            let initial = INITIALS
+                .get(usize::from(initial_index))
+                .copied()
+                .ok_or_else(|| Error::InvalidCodeComponent {
                     format,
                     field: "initial",
                     index: u64::from(initial_index),
                     offset: pair_offset,
-                },
-            )?;
-            let final_part = FINALS.get(usize::from(final_index)).copied().ok_or(
-                Error::InvalidCodeComponent {
+                })?;
+            let final_part = FINALS
+                .get(usize::from(final_index))
+                .copied()
+                .ok_or_else(|| Error::InvalidCodeComponent {
                     format,
                     field: "final",
                     index: u64::from(final_index),
                     offset: pair_offset + 1,
-                },
-            )?;
+                })?;
 
             let mut syllable = String::with_capacity(initial.len() + final_part.len());
             syllable.push_str(initial);

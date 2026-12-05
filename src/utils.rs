@@ -229,7 +229,7 @@ impl<'data> Reader<'data> {
             .position
             .checked_add(length)
             .filter(|&end| end <= self.data.len())
-            .ok_or(Error::UnexpectedEof {
+            .ok_or_else(|| Error::UnexpectedEof {
                 format: self.format,
                 offset: self.position(),
                 needed: length,
