@@ -30,3 +30,9 @@ bench:
 document open="":
     @cargo doc --no-deps --all-features {{ if open == "open" { "--open" } else { "" } }}
     @echo "✅ Documentation generated successfully!"
+
+# Fuzz one format's parser with nightly Rust and cargo-fuzz, seeded from small fixtures.
+fuzz target="scel" seconds="60":
+    @mkdir -p fuzz/corpus/{{ target }}
+    @find tests/fixtures -name "*.{{ target }}" -size -150k -exec cp {} fuzz/corpus/{{ target }}/ \;
+    @cargo +nightly fuzz run {{ target }} -- -max_total_time={{ seconds }}

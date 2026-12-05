@@ -1,0 +1,51 @@
+[package]
+name = "cidian-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+cidian-rs = { path = ".." }
+libfuzzer-sys = "0.4"
+
+# Keep the fuzz crate out of any parent workspace.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "scel"
+path = "fuzz_targets/scel.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "qcel"
+path = "fuzz_targets/qcel.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "qpyd"
+path = "fuzz_targets/qpyd.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bdict"
+path = "fuzz_targets/bdict.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bcd"
+path = "fuzz_targets/bcd.rs"
+test = false
+doc = false
+bench = false
