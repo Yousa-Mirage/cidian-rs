@@ -16,6 +16,9 @@
 
 `cidian-rs` is concerned only with parsing: it does not normalize, sort, deduplicate, or export entries. Truncated or corrupted input fails with a structured error.
 
+- R binding: [r-cidian](https://github.com/Yousa-Mirage/r-cidian)
+- Python binding: [py-cidian](https://github.com/Yousa-Mirage/py-cidian)
+
 ## Supported formats
 
   | Format                            | Extension | Module          |

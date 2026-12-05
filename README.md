@@ -16,6 +16,9 @@
 
 `cidian-rs` 只负责解析，不进行规范化、排序、去重或导出。截断或损坏的输入返回结构化错误。
 
+- R 绑定：[r-cidian](https://github.com/Yousa-Mirage/r-cidian)
+- Python 绑定：[py-cidian](https://github.com/Yousa-Mirage/py-cidian)
+
 ## 支持的格式
 
   | 格式             | 扩展名   | 模块            |
