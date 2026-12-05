@@ -9,6 +9,7 @@
 #![deny(missing_docs)]
 
 mod baidu;
+mod cell;
 mod error;
 mod model;
 mod utils;

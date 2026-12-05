@@ -1,30 +1,30 @@
-use std::collections::BTreeMap;
 use std::path::Path;
 
-use crate::utils::{
-    Reader, decode_fixed_utf16, ensure_even, read_file, read_u32_at, slice_at, validate_count,
-};
-use crate::{Dictionary, Entry, Error, Format, Metadata, Result};
+use crate::cell::{self, WordExtension};
+use crate::utils::{Reader, read_file, read_u32_at};
+use crate::{Dictionary, Error, Format, Result};
 
-const HEADER_LEN: usize = 12;
-const RECORD_COUNT_OFFSET: usize = 0x120;
-const TOTAL_WORDS_OFFSET: usize = 0x124;
-const NAME_RANGE: std::ops::Range<usize> = 0x130..0x338;
-const CATEGORY_RANGE: std::ops::Range<usize> = 0x338..0x540;
-const DESCRIPTION_RANGE: std::ops::Range<usize> = 0x540..0x0d40;
-const EXAMPLE_RANGE: std::ops::Range<usize> = 0x0d40..0x1540;
-const PINYIN_COUNT_OFFSET: usize = 0x1540;
-const PINYIN_TABLE_OFFSET: usize = 0x1544;
 const ENGLISH_CODE_COUNT: u32 = 26;
 const HASH_CODE_INDEX: u32 = 482;
 const QQ_VARIANT: [u8; 3] = [0xd2, 0x6d, 0x53];
 const FORMAT: Format = Format::Qcel;
 
+// Every word has an extension of at least four bytes; the first little-endian
+// u32 is exposed as the entry weight and the rest is not interpreted.
+const WORD_EXTENSION: WordExtension = WordExtension {
+    minimum_len: 4,
+    weight: |extension| {
+        extension
+            .get(..4)
+            .map(|bytes| u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
+    },
+};
+
 /// Lookup representation for the code identifiers used by QCEL word groups.
 enum CodeTable {
     Default,
     Explicit {
-        codes: Vec<Option<String>>,
+        codes: cell::CodeTable,
         declared_count: u32,
     },
 }
@@ -86,16 +86,23 @@ const DEFAULT_CODES: [&str; 449] = [
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub fn parse(data: &[u8]) -> Result<Dictionary> {
-    validate_header(data)?;
+    cell::validate_header(data, &[*b"DCS", QQ_VARIANT], FORMAT)?;
 
-    let metadata = parse_metadata(data)?;
-    let record_count = read_u32_at(data, RECORD_COUNT_OFFSET, FORMAT)?;
-    let total_words = read_u32_at(data, TOTAL_WORDS_OFFSET, FORMAT)?;
-    let pinyin_count = read_u32_at(data, PINYIN_COUNT_OFFSET, FORMAT)?;
+    let metadata = cell::parse_metadata(data, FORMAT)?;
+    let record_count = read_u32_at(data, cell::RECORD_COUNT_OFFSET, FORMAT)?;
+    let total_words = read_u32_at(data, cell::TOTAL_WORDS_OFFSET, FORMAT)?;
+    let pinyin_count = read_u32_at(data, cell::PINYIN_COUNT_OFFSET, FORMAT)?;
 
-    let mut reader = Reader::at(data, PINYIN_TABLE_OFFSET, FORMAT);
+    let mut reader = Reader::at(data, cell::PINYIN_TABLE_OFFSET, FORMAT);
     let code_table = parse_code_table(&mut reader, pinyin_count)?;
-    let entries = parse_word_table(&mut reader, record_count, total_words, &code_table)?;
+    let entries = cell::parse_word_table(
+        &mut reader,
+        record_count,
+        total_words,
+        &WORD_EXTENSION,
+        FORMAT,
+        |index, offset| code_table.resolve(index, offset),
+    )?;
 
     // QCEL files may append sections such as DELTBL after the declared main
     // word groups. These bytes are not active dictionary entries.
@@ -119,64 +126,6 @@ pub fn parse_file(path: impl AsRef<Path>) -> Result<Dictionary> {
     parse(&data)
 }
 
-/// Validates the fixed QCEL header before parsing its declared offsets.
-///
-/// QCEL accepts both the ordinary DCS marker and QQ Pinyin's own variant
-/// marker, while requiring the version marker supported by this parser.
-fn validate_header(data: &[u8]) -> Result<()> {
-    let header = slice_at(data, 0, HEADER_LEN, FORMAT)?;
-
-    let magic = [header[0], header[1], header[2], header[3]];
-    if magic != [0x40, 0x15, 0x00, 0x00] {
-        return Err(Error::InvalidMagic {
-            format: FORMAT,
-            found: magic.to_vec(),
-        });
-    }
-
-    let variant = [header[4], header[5], header[6]];
-    if variant != *b"DCS" && variant != QQ_VARIANT {
-        return Err(Error::UnsupportedVariant {
-            format: FORMAT,
-            found: variant.to_vec(),
-        });
-    }
-
-    let version = [header[7], header[8], header[9], header[10], header[11]];
-    if version != [0x01, 0x01, 0x00, 0x00, 0x00] {
-        return Err(Error::UnsupportedVersion {
-            format: FORMAT,
-            found: version.to_vec(),
-        });
-    }
-
-    Ok(())
-}
-
-/// Decodes QCEL's SCEL-compatible fixed-width metadata fields.
-///
-/// The common name, category, and description fields populate [`Metadata`]
-/// directly; the source example field is retained under `Metadata::extra`.
-fn parse_metadata(data: &[u8]) -> Result<Metadata> {
-    let name = decode_fixed_utf16(data, NAME_RANGE, "dictionary name", FORMAT)?;
-    let category = decode_fixed_utf16(data, CATEGORY_RANGE, "dictionary category", FORMAT)?;
-    let description =
-        decode_fixed_utf16(data, DESCRIPTION_RANGE, "dictionary description", FORMAT)?;
-    let example = decode_fixed_utf16(data, EXAMPLE_RANGE, "dictionary example", FORMAT)?;
-
-    let mut extra = BTreeMap::new();
-    if let Some(example) = example {
-        extra.insert("example".to_owned(), example);
-    }
-
-    Ok(Metadata {
-        name,
-        category,
-        description,
-        extra,
-    })
-}
-
 /// Parses the optional explicit QCEL code table.
 ///
 /// A zero count selects the static QQ code table without allocating copies of
@@ -188,119 +137,12 @@ fn parse_code_table(reader: &mut Reader<'_>, pinyin_count: u32) -> Result<CodeTa
         return Ok(CodeTable::Default);
     }
 
-    validate_count(
-        "pinyin table",
-        u64::from(pinyin_count),
-        reader.remaining() / 4,
-        FORMAT,
-    )?;
-
-    let mut code_table = Vec::new();
-
-    for _ in 0..pinyin_count {
-        let index = reader.read_u16()?;
-        let byte_len = reader.read_u16()? as usize;
-        let text = reader.read_utf16(byte_len, "pinyin table entry")?;
-        let table_index = usize::from(index);
-
-        if table_index >= code_table.len() {
-            code_table.resize_with(table_index + 1, || None);
-        }
-
-        if code_table[table_index].replace(text).is_some() {
-            return Err(Error::DuplicateCodeIndex {
-                format: FORMAT,
-                index: u64::from(index),
-            });
-        }
-    }
+    let codes = cell::parse_code_table(reader, pinyin_count, FORMAT)?;
 
     Ok(CodeTable::Explicit {
-        codes: code_table,
+        codes,
         declared_count: pinyin_count,
     })
-}
-
-/// Parses QCEL word groups into the common [`Entry`] model.
-///
-/// Each group contains one shared code sequence followed by its words. Every
-/// word has a length-delimited UTF-16LE value and an extension of at least four
-/// bytes; the first little-endian `u32` in that extension is exposed as the
-/// entry weight and any remaining bytes are consumed but not interpreted.
-fn parse_word_table(
-    reader: &mut Reader<'_>,
-    record_count: u32,
-    total_words: u32,
-    code_table: &CodeTable,
-) -> Result<Vec<Entry>> {
-    validate_count(
-        "word group",
-        u64::from(record_count),
-        reader.remaining() / 4,
-        FORMAT,
-    )?;
-
-    let mut entries = Vec::new();
-
-    for _ in 0..record_count {
-        let word_count = reader.read_u16()?;
-        let pinyin_byte_len = reader.read_u16()? as usize;
-        ensure_even("pinyin indices", reader.position(), pinyin_byte_len, FORMAT)?;
-
-        let indices_offset = reader.position();
-        let indices = reader.read_bytes(pinyin_byte_len)?;
-        let mut codes = indices
-            .chunks_exact(2)
-            .enumerate()
-            .map(|(index_position, pair)| {
-                let index = u16::from_le_bytes([pair[0], pair[1]]);
-                code_table.resolve(index, indices_offset + index_position * 2)
-            })
-            .collect::<Result<Vec<_>>>()?;
-
-        for word_index in 0..word_count {
-            let word_byte_len = reader.read_u16()? as usize;
-            let word = reader.read_utf16(word_byte_len, "dictionary word")?;
-
-            let extension_offset = reader.position();
-            let extension_len = reader.read_u16()? as usize;
-            if extension_len < 4 {
-                return Err(Error::InvalidExtensionLength {
-                    format: FORMAT,
-                    field: "word extension",
-                    offset: extension_offset,
-                    length: extension_len,
-                    minimum: 4,
-                });
-            }
-
-            let extension = reader.read_bytes(extension_len)?;
-            let weight = Some(u32::from_le_bytes([
-                extension[0],
-                extension[1],
-                extension[2],
-                extension[3],
-            ]));
-            let code = if word_index + 1 == word_count {
-                std::mem::take(&mut codes)
-            } else {
-                codes.clone()
-            };
-
-            entries.push(Entry { word, code, weight });
-        }
-    }
-
-    if entries.len() != total_words as usize {
-        return Err(Error::CountMismatch {
-            format: FORMAT,
-            field: "word",
-            expected: u64::from(total_words),
-            actual: entries.len() as u64,
-        });
-    }
-
-    Ok(entries)
 }
 
 impl CodeTable {
