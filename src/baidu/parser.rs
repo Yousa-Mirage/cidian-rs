@@ -240,6 +240,7 @@ fn parse_regular_entries(
         REGULAR_MIN_RECORD_LEN,
         format,
     )?;
+    entries.reserve(section.count);
 
     for _ in 0..section.count {
         let code_len = usize::from(reader.read_u16()?);
@@ -331,6 +332,7 @@ fn parse_english_entries(
         ENGLISH_MIN_RECORD_LEN,
         format,
     )?;
+    entries.reserve(section.count);
 
     for _ in 0..section.count {
         let length = usize::from(reader.read_u16()?);
@@ -359,6 +361,7 @@ fn parse_mixed_entries(
     entries: &mut Vec<Entry>,
 ) -> Result<()> {
     let mut reader = section_reader(data, section, "mixed entries", MIXED_MIN_RECORD_LEN, format)?;
+    entries.reserve(section.count);
 
     for _ in 0..section.count {
         let header_offset = reader.position();

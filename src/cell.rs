@@ -152,7 +152,9 @@ pub(crate) fn parse_word_table(
         format,
     )?;
 
-    let mut entries = Vec::new();
+    // Every word needs at least its length and extension-length fields, which
+    // caps a forged total_words before it can drive the reservation.
+    let mut entries = Vec::with_capacity((total_words as usize).min(reader.remaining() / 4));
 
     for _ in 0..record_count {
         let word_count = reader.read_u16()?;
