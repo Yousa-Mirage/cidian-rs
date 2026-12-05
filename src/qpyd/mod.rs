@@ -86,6 +86,15 @@ mod tests {
     }
 
     #[test]
+    fn empty_code_has_no_components() {
+        let data = fixture(&[entry("", "词"), entry("ci'", "词")]);
+        let dictionary = must_parse(&data);
+
+        assert!(dictionary.entries[0].code.is_empty());
+        assert_eq!(dictionary.entries[1].code, ["ci", ""]);
+    }
+
+    #[test]
     fn rejects_invalid_magic() {
         let mut data = fixture(&[entry("ci'ao", "次奥")]);
         data[..MAGIC.len()].fill(0);

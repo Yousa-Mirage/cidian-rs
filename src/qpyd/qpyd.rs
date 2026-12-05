@@ -238,9 +238,16 @@ fn parse_entries(data: &[u8], entry_count: usize) -> Result<Vec<Entry>> {
         let word_offset = payload_offset + code_len;
         let word = decode_utf16(&payload[code_len..], word_offset, "dictionary word", FORMAT)?;
 
+        // Splitting an empty string would yield one empty component.
+        let code = if code.is_empty() {
+            Vec::new()
+        } else {
+            code.split('\'').map(str::to_owned).collect()
+        };
+
         entries.push(Entry {
             word,
-            code: code.split('\'').map(str::to_owned).collect(),
+            code,
             weight: None,
         });
     }
