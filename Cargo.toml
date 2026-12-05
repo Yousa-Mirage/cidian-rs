@@ -12,14 +12,7 @@ license = "MIT"
 keywords = ["baidu", "chinese", "dictionary", "qpyd", "scel"]
 categories = ["parser-implementations", "text-processing"]
 
-exclude = [
-  "**/*.xml",
-  ".github/**",
-  ".gitignore",
-  "benches/**",
-  "justfile",
-  "tests/**"
-]
+exclude = ["**/*.xml", ".github/**", ".gitignore", "benches/**", "justfile", "tests/**"]
 
 [lib]
 name = "cidian"
