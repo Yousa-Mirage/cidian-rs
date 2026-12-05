@@ -34,7 +34,7 @@
 
 ```toml
 [dependencies]
-cidian-rs = "0.1"
+cidian-rs = "0.2"
 ```
 
 从文件解析词库：

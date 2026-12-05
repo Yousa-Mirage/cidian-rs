@@ -35,7 +35,7 @@ Add the dependency:
 
 ```toml
 [dependencies]
-cidian-rs = "0.1"
+cidian-rs = "0.2"
 ```
 
 Parse a dictionary from a file:
