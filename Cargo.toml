@@ -6,7 +6,6 @@ rust-version = "1.85"
 
 description = "Parsers for Chinese input-method dictionary formats"
 readme = "README.md"
-homepage = "https://github.com/Yousa-Mirage/cidian-rs"
 repository = "https://github.com/Yousa-Mirage/cidian-rs"
 license = "MIT"
 
@@ -35,9 +34,8 @@ zlib-rs = { version = "0.6", default-features = false, features = ["std"] }
 
 [lints.clippy]
 expect_used = "deny"
-module-inception = "allow"
+module_inception = "allow"
 unwrap_used = "deny"
 
 [lints.rust]
 dead_code = "deny"
-warnings = "deny"

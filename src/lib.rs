@@ -4,8 +4,6 @@
 //! small common data model. It deliberately does not normalize entries or
 //! export them to another dictionary format.
 
-#![deny(warnings)]
-#![deny(dead_code)]
 #![deny(missing_docs)]
 
 use std::path::Path;
