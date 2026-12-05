@@ -163,14 +163,12 @@ pub(crate) fn parse_word_table(
 
         let indices_offset = reader.position();
         let indices = reader.read_bytes(pinyin_byte_len)?;
-        let mut codes = indices
-            .chunks_exact(2)
-            .enumerate()
-            .map(|(index_position, pair)| {
-                let index = u16::from_le_bytes([pair[0], pair[1]]);
-                resolve(index, indices_offset + index_position * 2)
-            })
-            .collect::<Result<Vec<_>>>()?;
+        // Collecting Results loses the length hint, so reserve the known count.
+        let mut codes = Vec::with_capacity(indices.len() / 2);
+        for (index_position, pair) in indices.chunks_exact(2).enumerate() {
+            let index = u16::from_le_bytes([pair[0], pair[1]]);
+            codes.push(resolve(index, indices_offset + index_position * 2)?);
+        }
 
         for word_index in 0..word_count {
             let word_byte_len = reader.read_u16()? as usize;
