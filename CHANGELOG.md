@@ -1,10 +1,12 @@
-# Changelog
+# cidian-rs 0.2.0
 
-## cidian-rs 0.1.1
+- QPYD 声明的解压大小超过 deflate 最大压缩比时直接报错，避免小文件触发巨量内存分配
+
+# cidian-rs 0.1.1
 
 - 将项目重命名为 `cidian-rs`
 
-## cidian 0.1.0
+# cidian-rs 0.1.0
 
 首个公开版本，提供中文输入法词库的统一解析接口。
 

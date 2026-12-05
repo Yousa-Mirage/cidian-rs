@@ -17,6 +17,7 @@ const COMPRESSED_SIZE_OFFSET: usize = 0x3c;
 const DECOMPRESSED_SIZE_OFFSET: usize = 0x40;
 const ENTRY_COUNT_OFFSET: usize = 0x44;
 const INDEX_RECORD_LEN: usize = 10;
+const MAX_DEFLATE_RATIO: usize = 1032;
 const FORMAT: Format = Format::Qpyd;
 
 struct Header {
@@ -145,6 +146,18 @@ fn decompress_entries(data: &[u8], header: &Header) -> Result<Vec<u8>> {
         header.compressed_size,
         FORMAT,
     )?;
+
+    // Deflate expands at most 1032:1, so a larger declared size would only
+    // allocate memory before failing.
+    let maximum = header.compressed_size.saturating_mul(MAX_DEFLATE_RATIO);
+    if header.decompressed_size > maximum {
+        return Err(Error::SizeTooLarge {
+            format: FORMAT,
+            field: "decompressed data",
+            declared: header.decompressed_size as u64,
+            maximum: maximum as u64,
+        });
+    }
 
     let mut output = Vec::new();
     output

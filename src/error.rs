@@ -192,6 +192,19 @@ pub enum Error {
         actual: u64,
     },
 
+    /// A declared section size exceeds what its source data can produce.
+    #[error("{field} size {declared} in {format} data exceeds the maximum of {maximum}")]
+    SizeTooLarge {
+        /// Dictionary format being parsed.
+        format: Format,
+        /// Name of the measured section.
+        field: &'static str,
+        /// Size declared by the source.
+        declared: u64,
+        /// Largest size the source data can produce.
+        maximum: u64,
+    },
+
     /// Memory for a declared section could not be reserved.
     #[error("failed to reserve {requested} items for {field} while parsing {format}: {source}")]
     AllocationFailed {

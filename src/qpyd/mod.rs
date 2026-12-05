@@ -187,6 +187,25 @@ mod tests {
     }
 
     #[test]
+    fn rejects_decompressed_size_beyond_deflate_ratio() {
+        let mut data = fixture(&[entry("ci'ao", "次奥")]);
+        let compressed_size = u32_at(&data, COMPRESSED_SIZE_OFFSET);
+        let maximum = compressed_size * 1032;
+        set_u32(&mut data, DECOMPRESSED_SIZE_OFFSET, maximum + 1);
+
+        let error = must_fail(&data);
+        assert!(matches!(
+            error,
+            Error::SizeTooLarge {
+                format: Format::Qpyd,
+                field: "decompressed data",
+                declared,
+                maximum: reported,
+            } if declared == u64::from(maximum + 1) && reported == u64::from(maximum)
+        ));
+    }
+
+    #[test]
     fn rejects_impossible_entry_count() {
         let mut data = fixture(&[entry("ci'ao", "次奥")]);
         set_u32(&mut data, ENTRY_COUNT_OFFSET, 100);
