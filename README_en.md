@@ -5,7 +5,6 @@
   <a href="https://github.com/Yousa-Mirage/cidian-rs/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Yousa-Mirage/cidian-rs?style=flat" alt="MIT license"></a>
   <a href="https://github.com/Yousa-Mirage/cidian-rs/releases"><img src="https://img.shields.io/github/v/release/Yousa-Mirage/cidian-rs?style=flat" alt="GitHub release"></a>
   <a href="https://crates.io/crates/cidian-rs"><img src="https://img.shields.io/crates/v/cidian-rs.svg?style=flat" alt="crates.io version"></a>
-  <a href="https://docs.rs/cidian-rs"><img src="https://img.shields.io/docsrs/cidian-rs?style=flat" alt="docs.rs documentation"></a>
 </p>
 
 <p align="center">
@@ -13,11 +12,9 @@
   <a href="https://github.com/Yousa-Mirage/cidian-rs/blob/main/README_en.md">English</a>
 </p>
 
-`cidian-rs` parses Chinese input-method dictionary files into a small, common Rust data model. It
-supports Sogou (`.scel`), QQ Pinyin (`.qcel`, `.qpyd`), and Baidu (`.bdict`, `.bcd`) dictionaries.
+`cidian-rs` parses Chinese input-method dictionary files into a small, common Rust data model. It supports Sogou (`.scel`), QQ Pinyin (`.qcel`, `.qpyd`), and Baidu (`.bdict`, `.bcd`) dictionaries.
 
-`cidian-rs` is concerned only with parsing: it does not normalize, sort, deduplicate, or export entries.
-Truncated or corrupted input fails with a structured error instead of being silently repaired.
+`cidian-rs` is concerned only with parsing: it does not normalize, sort, deduplicate, or export entries. Truncated or corrupted input fails with a structured error.
 
 ## Supported formats
 
@@ -56,11 +53,9 @@ For data already in memory, pass the bytes to `parse` instead:
 let dictionary = cidian::qpyd::parse(&bytes)?;
 ```
 
-Every format module exposes the same two functions: `parse(&[u8]) -> Result<Dictionary>` and
-`parse_file(path) -> Result<Dictionary>`.
+Every format module exposes the same two functions: `parse(&[u8]) -> Result<Dictionary>` and `parse_file(path) -> Result<Dictionary>`.
 
-When the format is only known at runtime, use the crate-level `cidian::parse` and `cidian::parse_file`
-with a `Format` from `Format::from_path` or `str::parse::<Format>()`:
+When the format is only known at runtime, use the crate-level `cidian::parse` and `cidian::parse_file` with a `Format` from `Format::from_path` or `str::parse::<Format>()`:
 
 ```rust
 use cidian::Format;
@@ -71,26 +66,17 @@ let dictionary = cidian::parse_file("dictionary.scel", format)?;
 
 ## Data model
 
-All parsers return the same
-[`Dictionary`](https://docs.rs/cidian-rs/latest/cidian/struct.Dictionary.html) type:
+All parsers return the same [`Dictionary`](https://docs.rs/cidian-rs/latest/cidian/struct.Dictionary.html) type:
 
-- **`metadata`** --- a [`Metadata`](https://docs.rs/cidian-rs/latest/cidian/struct.Metadata.html) with
-  the common fields `name`, `category`, and `description` (each `Option<String>`), plus `extra`, a map of
-  source-specific metadata.
-- **`entries`** --- entries in source order. Each
-  [`Entry`](https://docs.rs/cidian-rs/latest/cidian/struct.Entry.html) has:
+- **`metadata`** --- a [`Metadata`](https://docs.rs/cidian-rs/latest/cidian/struct.Metadata.html) with the common fields `name`, `category`, and `description` (each `Option<String>`), plus `extra`, a map of source-specific metadata.
+- **`entries`** --- entries in source order. Each [`Entry`](https://docs.rs/cidian-rs/latest/cidian/struct.Entry.html) has:
   - `word` --- the word or phrase, exactly as stored by the source.
-  - `code` --- the coding components in source order: pinyin syllables or Latin codes for SCEL/QCEL,
-    apostrophe-delimited pinyin for QPYD, and pinyin syllables or the stored code as a single component
-    for Baidu entries.
+  - `code` --- the coding components in source order: pinyin syllables or Latin codes for SCEL/QCEL, apostrophe-delimited pinyin for QPYD, and pinyin syllables or the stored code as a single component for Baidu entries.
   - `weight` --- an optional source-defined numeric weight (`None` for QPYD).
 
 ## Errors
 
-Every parser returns the unified `cidian::Result<T>` with the structured
-[`cidian::Error`](https://docs.rs/cidian-rs/latest/cidian/enum.Error.html) type. Errors retain the
-dictionary `Format` and relevant details such as the file path, byte offset, and field name, so you can
-handle failures without parsing error messages:
+Every parser returns the unified `cidian::Result<T>` with the structured [`cidian::Error`](https://docs.rs/cidian-rs/latest/cidian/enum.Error.html) type. Errors retain the dictionary `Format` and relevant details such as the file path, byte offset, and field name, so you can handle failures without parsing error messages:
 
 ```rust
 match cidian::scel::parse(&[]) {
@@ -106,8 +92,7 @@ Filesystem errors are reported as `Error::Io` and carry the path.
 
 ## Benchmark
 
-For each format, the largest real fixture in the current test set is parsed 10 times. The results
-are as follows:
+For each format, the largest real fixture in the current test set is parsed 10 times. The results are as follows:
 
   | Format      | Fixture              | File size (KB) | Entries | Minimum  | Average  |
   | ----------- | -------------------- | -------------: | ------: | -------: | -------: |
@@ -119,9 +104,7 @@ are as follows:
 
 ## Acknowledgments
 
-- Thanks to nopdan for the [input-method dictionary format series](https://nopdan.com/series/lexicon/)
-  and the [nopdan/rose](https://github.com/nopdan/rose) converter library, which served as references for
-  the formats parsed by this crate.
+- Thanks to nopdan for the [input-method dictionary format series](https://nopdan.com/series/lexicon/) and the [nopdan/rose](https://github.com/nopdan/rose) converter library, which served as references for the formats parsed by this crate.
 - Thanks to the qinwf/cidian project for providing the motivation for this crate.
 
 ## License

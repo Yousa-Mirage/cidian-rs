@@ -5,7 +5,6 @@
   <a href="https://github.com/Yousa-Mirage/cidian-rs/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Yousa-Mirage/cidian-rs?style=flat" alt="MIT license"></a>
   <a href="https://github.com/Yousa-Mirage/cidian-rs/releases"><img src="https://img.shields.io/github/v/release/Yousa-Mirage/cidian-rs?style=flat" alt="GitHub release"></a>
   <a href="https://crates.io/crates/cidian-rs"><img src="https://img.shields.io/crates/v/cidian-rs.svg?style=flat" alt="crates.io version"></a>
-  <a href="https://docs.rs/cidian-rs"><img src="https://img.shields.io/docsrs/cidian-rs?style=flat" alt="docs.rs documentation"></a>
 </p>
 
 <p align="center">
@@ -13,10 +12,9 @@
   <a href="https://github.com/Yousa-Mirage/cidian-rs/blob/main/README_en.md">English</a>
 </p>
 
-`cidian-rs` 将中文输入法词库文件解析为统一、轻量的 Rust 数据模型，目前支持搜狗（`.scel`）、 QQ
-拼音（`.qcel`、`.qpyd`）与百度（`.bdict`、`.bcd`）词库。
+`cidian-rs` 将中文输入法词库文件解析为统一、轻量的 Rust 数据模型，目前支持搜狗（`.scel`）、QQ 拼音（`.qcel`、`.qpyd`）与百度（`.bdict`、`.bcd`）词库。
 
-`cidian-rs` 只负责解析，不进行规范化、排序、去重或导出。截断或损坏的输入返回结构化错误，而非静默修复。
+`cidian-rs` 只负责解析，不进行规范化、排序、去重或导出。截断或损坏的输入返回结构化错误。
 
 ## 支持的格式
 
@@ -55,11 +53,9 @@ for entry in dictionary.entries {
 let dictionary = cidian::qpyd::parse(&bytes)?;
 ```
 
-每个格式模块都暴露相同的两个函数：`parse(&[u8]) -> Result<Dictionary>` 和
-`parse_file(path) -> Result<Dictionary>`。
+每个格式模块都暴露相同的两个函数：`parse(&[u8]) -> Result<Dictionary>` 和 `parse_file(path) -> Result<Dictionary>`。
 
-如果格式在运行时才确定，可以使用 crate 根上的 `cidian::parse` 和 `cidian::parse_file`，并用
-`Format::from_path` 或 `str::parse::<Format>()` 得到格式：
+如果格式在运行时才确定，可以使用 crate 根上的 `cidian::parse` 和 `cidian::parse_file`，并用 `Format::from_path` 或 `str::parse::<Format>()` 得到格式：
 
 ```rust
 use cidian::Format;
@@ -70,24 +66,17 @@ let dictionary = cidian::parse_file("dictionary.scel", format)?;
 
 ## 数据模型
 
-所有解析器返回统一的 [`Dictionary`](https://docs.rs/cidian-rs/latest/cidian/struct.Dictionary.html)
-类型：
+所有解析器返回统一的 [`Dictionary`](https://docs.rs/cidian-rs/latest/cidian/struct.Dictionary.html) 类型：
 
-- **`metadata`** --- [`Metadata`](https://docs.rs/cidian-rs/latest/cidian/struct.Metadata.html)
-  结构：公共字段 `name`、`category`、`description`（均为 `Option<String>`），以及 `extra`
-  映射（存放格式特有的额外元数据）。
-- **`entries`** --- 按源文件顺序排列的词条。每个
-  [`Entry`](https://docs.rs/cidian-rs/latest/cidian/struct.Entry.html) 包含：
+- **`metadata`** --- [`Metadata`](https://docs.rs/cidian-rs/latest/cidian/struct.Metadata.html) 结构：公共字段 `name`、`category`、`description`（均为 `Option<String>`），以及 `extra` 映射（存放格式特有的额外元数据）。
+- **`entries`** --- 按源文件顺序排列的词条。每个 [`Entry`](https://docs.rs/cidian-rs/latest/cidian/struct.Entry.html) 包含：
   - `word` --- 词或短语，与源文件存储的完全一致。
-  - `code` --- 按源格式拆分的编码组件：SCEL/QCEL 为拼音音节或拉丁编码，QPYD
-    为按撇号分隔的拼音，百度词条为拼音音节或整体编码。
+  - `code` --- 按源格式拆分的编码组件：SCEL/QCEL 为拼音音节或拉丁编码，QPYD 为按撇号分隔的拼音，百度词条为拼音音节或整体编码。
   - `weight` --- 源定义的可选数值权重；QPYD 恒为 `None`。
 
 ## 错误处理
 
-所有解析器返回统一的 `cidian::Result<T>`，错误类型为结构化的
-[`cidian::Error`](https://docs.rs/cidian-rs/latest/cidian/enum.Error.html)。错误携带词典的 `Format`
-及相关细节（如文件路径、字节偏移、字段名），因此无需解析错误消息即可区分失败原因：
+所有解析器返回统一的 `cidian::Result<T>`，错误类型为结构化的 [`cidian::Error`](https://docs.rs/cidian-rs/latest/cidian/enum.Error.html)。错误携带词典的 `Format` 及相关细节（如文件路径、字节偏移、字段名），因此无需解析错误消息即可区分失败原因：
 
 ```rust
 match cidian::scel::parse(&[]) {
@@ -115,9 +104,7 @@ match cidian::scel::parse(&[]) {
 
 ## 致谢
 
-- 感谢 nopdan 大佬的[输入法词库解析系列文章](https://nopdan.com/series/lexicon/)以及
-  [nopdan/rose](https://github.com/nopdan/rose)
-  蔷薇词库转换库，开发过程中大量参考了大佬的博客文章和代码实现。
+- 感谢 nopdan 大佬的[输入法词库解析系列文章](https://nopdan.com/series/lexicon/)以及 [nopdan/rose](https://github.com/nopdan/rose) 蔷薇词库转换库，开发过程中大量参考了大佬的博客文章和代码实现。
 - 感谢 qinwf/cidian 项目为本 crate 提供了开发动机。
 
 ## 许可证
