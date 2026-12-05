@@ -58,6 +58,16 @@ let dictionary = cidian::qpyd::parse(&bytes)?;
 每个格式模块都暴露相同的两个函数：`parse(&[u8]) -> Result<Dictionary>` 和
 `parse_file(path) -> Result<Dictionary>`。
 
+如果格式在运行时才确定，可以使用 crate 根上的 `cidian::parse` 和 `cidian::parse_file`，并用
+`Format::from_path` 或 `str::parse::<Format>()` 得到格式：
+
+```rust
+use cidian::Format;
+
+let format = Format::from_path("dictionary.scel").ok_or("unknown format")?;
+let dictionary = cidian::parse_file("dictionary.scel", format)?;
+```
+
 ## 数据模型
 
 所有解析器返回统一的 [`Dictionary`](https://docs.rs/cidian-rs/latest/cidian/struct.Dictionary.html)

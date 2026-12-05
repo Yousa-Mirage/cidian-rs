@@ -1,37 +1,10 @@
 use std::char::DecodeUtf16Error;
 use std::collections::TryReserveError;
-use std::fmt;
 use std::io;
 use std::path::PathBuf;
 use std::str::Utf8Error;
 
-/// A dictionary format understood by `cidian-rs`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
-pub enum Format {
-    /// Baidu mobile category dictionary (`.bcd`).
-    Bcd,
-    /// Baidu desktop category dictionary (`.bdict`).
-    Bdict,
-    /// QQ Pinyin category dictionary (`.qpyd`).
-    Qpyd,
-    /// QQ Pinyin Cell Dictionary (`.qcel`).
-    Qcel,
-    /// Sogou Cell Dictionary (`.scel`).
-    Scel,
-}
-
-impl fmt::Display for Format {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Bcd => formatter.write_str("BCD"),
-            Self::Bdict => formatter.write_str("BDICT"),
-            Self::Qpyd => formatter.write_str("QPYD"),
-            Self::Qcel => formatter.write_str("QCEL"),
-            Self::Scel => formatter.write_str("SCEL"),
-        }
-    }
-}
+use crate::Format;
 
 /// Errors returned while reading or parsing a dictionary.
 ///

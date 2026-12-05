@@ -59,6 +59,16 @@ let dictionary = cidian::qpyd::parse(&bytes)?;
 Every format module exposes the same two functions: `parse(&[u8]) -> Result<Dictionary>` and
 `parse_file(path) -> Result<Dictionary>`.
 
+When the format is only known at runtime, use the crate-level `cidian::parse` and `cidian::parse_file`
+with a `Format` from `Format::from_path` or `str::parse::<Format>()`:
+
+```rust
+use cidian::Format;
+
+let format = Format::from_path("dictionary.scel").ok_or("unknown format")?;
+let dictionary = cidian::parse_file("dictionary.scel", format)?;
+```
+
 ## Data model
 
 All parsers return the same
