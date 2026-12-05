@@ -1,5 +1,7 @@
 # cidian-rs 0.2.0
 
+该版本修复了一些解析问题，并且大幅提高了词典解析性能。
+
 - 功能：新增 `cidian::parse` 和 `cidian::parse_file`，按 `Format` 分派到对应解析器
 - 功能：`Format` 新增 `ALL`、`as_str`、`from_path` 和 `FromStr` 实现
 - 修复：QPYD 声明的解压大小超过 deflate 最大压缩比时直接报错，避免小文件触发巨量内存分配

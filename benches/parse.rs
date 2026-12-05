@@ -3,7 +3,7 @@ use std::hint::black_box;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use cidian::{Dictionary, Result, bdict, qcel, qpyd, scel};
+use cidian::{Dictionary, Result, bcd, bdict, qcel, qpyd, scel};
 
 const ITERATIONS: usize = 10;
 
@@ -17,7 +17,7 @@ struct Case {
     parser: Parser,
 }
 
-const CASES: [Case; 4] = [
+const CASES: [Case; 5] = [
     Case {
         name: "SCEL",
         directory: "scel",
@@ -41,6 +41,12 @@ const CASES: [Case; 4] = [
         directory: "baidu",
         file: "诗词精选.bdict",
         parser: bdict::parse,
+    },
+    Case {
+        name: "BCD",
+        directory: "baidu",
+        file: "日常用语大词库.bcd",
+        parser: bcd::parse,
     },
 ];
 

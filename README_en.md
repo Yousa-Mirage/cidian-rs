@@ -106,15 +106,16 @@ Filesystem errors are reported as `Error::Io` and carry the path.
 
 ## Benchmark
 
-For each of the four parser families, the largest real fixture in the current test set is parsed 10
-times. The results are as follows:
+For each format, the largest real fixture in the current test set is parsed 10 times. The results
+are as follows:
 
-  | Format      | Fixture             | File size (KB) | Entries | Minimum  | Average  |
-  | ----------- | ------------------- | -------------: | ------: | -------: | -------: |
-  | SCEL        | `医学词汇大全.scel` |       3,659.37 |  90,047 |  9.76 ms | 10.37 ms |
-  | QCEL        | `成语俗语大全.qcel` |       2,219.51 |  66,418 |  5.63 ms |  5.72 ms |
-  | QPYD        | `唐诗.qpyd`         |       2,885.19 | 161,674 | 35.35 ms | 36.75 ms |
-  | Baidu BDICT | `诗词精选.bdict`    |       2,752.89 | 100,264 | 11.83 ms | 12.07 ms |
+  | Format      | Fixture              | File size (KB) | Entries | Minimum  | Average  |
+  | ----------- | -------------------- | -------------: | ------: | -------: | -------: |
+  | SCEL        | `医学词汇大全.scel`  |       3,659.37 |  90,047 |  9.76 ms | 10.37 ms |
+  | QCEL        | `成语俗语大全.qcel`  |       2,219.51 |  66,418 |  5.63 ms |  5.72 ms |
+  | QPYD        | `唐诗.qpyd`          |       2,885.19 | 161,674 | 35.35 ms | 36.75 ms |
+  | Baidu BDICT | `诗词精选.bdict`     |       2,752.89 | 100,264 | 11.83 ms | 12.07 ms |
+  | Baidu BCD   | `日常用语大词库.bcd` |         573.90 |  38,500 |  2.55 ms |  2.70 ms |
 
 ## Acknowledgments
 
