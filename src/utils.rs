@@ -76,18 +76,23 @@ pub(crate) fn decode_utf16(
 ) -> Result<String> {
     ensure_even(field, offset, bytes.len(), format)?;
 
-    std::char::decode_utf16(
-        bytes
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]])),
-    )
-    .collect::<std::result::Result<String, _>>()
-    .map_err(|source| Error::InvalidUtf16 {
-        format,
-        field,
-        offset,
-        source,
-    })
+    // CJK text needs three UTF-8 bytes per code unit, far more than collect()
+    // reserves, so reserve the upper bound once instead of growing repeatedly.
+    let mut text = String::with_capacity(bytes.len() / 2 * 3);
+    let units = bytes
+        .chunks_exact(2)
+        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]));
+
+    for unit in std::char::decode_utf16(units) {
+        text.push(unit.map_err(|source| Error::InvalidUtf16 {
+            format,
+            field,
+            offset,
+            source,
+        })?);
+    }
+
+    Ok(text)
 }
 
 /// Ensures that a UTF-16LE field contains complete two-byte code units.
