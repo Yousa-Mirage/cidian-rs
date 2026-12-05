@@ -1,2 +1,6 @@
 /target
 **/*.xml
+.vscode
+.zed
+AGENTS.md
+CLAUDE.md
