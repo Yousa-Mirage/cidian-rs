@@ -1,5 +1,6 @@
 alias fmt := format
 alias doc := document
+alias check := lint
 
 # List all available recipes.
 default:
